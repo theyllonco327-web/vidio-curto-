@@ -5,6 +5,9 @@ on:
       - 'multilive-android/**'
       - '.github/workflows/multilive-android.yml'
   workflow_dispatch:
+concurrency:
+  group: multilive-apk-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
   actions: read
