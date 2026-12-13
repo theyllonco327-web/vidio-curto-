@@ -85,7 +85,12 @@ class MultiLiveService : Service() {
                 object : ConnectChecker {
                     override fun onConnectionStarted(url: String) = StreamState.set(destination.id, "Conectando…")
                     override fun onConnectionSuccess() = StreamState.set(destination.id, "AO VIVO")
-                    override fun onConnectionFailed(reason: String) = StreamState.set(destination.id, "Erro: $reason")
+                    override fun onConnectionFailed(reason: String) {
+                        StreamState.set(destination.id, "Falha; tentando reconectar…")
+                        if (started.contains(index)) {
+                            try { multi?.getStreamClient(MultiType.RTMP, index)?.reTry(3000L, reason) } catch (_: Exception) {}
+                        }
+                    }
                     override fun onDisconnect() = StreamState.set(destination.id, "Desconectado")
                     override fun onAuthError() = StreamState.set(destination.id, "Erro de autenticação")
                     override fun onAuthSuccess() = StreamState.set(destination.id, "Autenticado")
@@ -128,6 +133,8 @@ class MultiLiveService : Service() {
                 val streamKey = SecureStore.get(this, Destinations.key(destination.id, "key")).trim()
                 if (enabled && server.isNotBlank() && streamKey.isNotBlank()) {
                     val endpoint = server.trimEnd('/') + "/" + streamKey.trimStart('/')
+                    multi!!.getStreamClient(MultiType.RTMP, index).setReTries(5)
+                    multi!!.getStreamClient(MultiType.RTMP, index).setCheckServerAlive(true)
                     multi!!.startStream(MultiType.RTMP, index, endpoint)
                     started.add(index)
                     StreamState.set(destination.id, "Iniciando…")
