@@ -115,11 +115,10 @@ class MultiLiveService : Service() {
             val bitrate = SecureStore.get(this, "video.bitrate", "2500").toIntOrNull() ?: 2500
             val width = if (resolution == "1080") 1080 else 720
             val height = if (orientation == "landscape") width * 9 / 16 else width * 16 / 9
-            val okVideo = multi!!.prepareVideo(
-                if (orientation == "landscape") height else width,
-                if (orientation == "landscape") width else height,
-                bitrate * 1000, fps
-            )
+            multi!!.getGlInterface().setForceRender(true, fps)
+            val streamWidth = if (orientation == "landscape") width * 16 / 9 else width
+            val streamHeight = if (orientation == "landscape") width * 9 / 16 else height
+            val okVideo = multi!!.prepareVideo(streamWidth, streamHeight, bitrate * 1000, fps)
             val okAudio = multi!!.prepareAudio(44100, true, 128000, true, true)
             if (!okVideo || !okAudio) throw IllegalStateException("O aparelho não conseguiu preparar os codificadores de áudio/vídeo.")
 
