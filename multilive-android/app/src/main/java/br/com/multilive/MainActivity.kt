@@ -23,9 +23,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
-import kotlinx.coroutines.flow.collectAsState
 
 private val Background = Color(0xFF090B10)
 private val SurfaceDark = Color(0xFF171B25)
@@ -153,6 +153,7 @@ private fun MultiLiveApp() {
                             onValueChange = { value -> configs = configs.toMutableMap().apply { put(d.id, cfg.copy(key = value)) } },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("Chave de transmissão") },
+                            visualTransformation = PasswordVisualTransformation(),
                             singleLine = true
                         )
                     }
